@@ -15,6 +15,7 @@ import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { ANCHOR_SCRIPT, ANCHOR_STYLE, commitOpenTag } from "./code-history-anchors.mjs";
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const config = JSON.parse(fs.readFileSync(path.join(repoRoot, "scripts", "code-history.config.json"), "utf8"));
@@ -126,7 +127,7 @@ function filesHtml(files) {
 function commitHtml(commit) {
   const shaUrl = `https://github.com/${config.githubRepo}/commit/${commit.fullSha}`;
   const body = commit.body ? `<p class="body">${escapeHtml(commit.body)}</p>` : "";
-  return `<div class="commit"><span class="subject">${escapeHtml(commit.subject)}</span>`
+  return commitOpenTag(commit.fullSha) + `<span class="subject">${escapeHtml(commit.subject)}</span>`
     + `<span class="meta">${formatDate(commit.isoDate)} · <a href="${shaUrl}" target="_blank" rel="noopener">${commit.shortSha}</a></span>`
     + body + filesHtml(commit.files) + `</div>`;
 }
@@ -155,6 +156,7 @@ const html = `<!doctype html>
 <link rel="icon" href="data:,">
 <title>${escapeHtml(config.title)} — Code history</title>
 <link rel="stylesheet" href="docs.css">
+${ANCHOR_STYLE}
 </head>
 <body>
 <main>
@@ -170,6 +172,7 @@ const html = `<!doctype html>
   <p class="subtitle">Every committed change, grouped by release. Generated from git history on ${generated}; regenerating is part of the release ritual (see <code>scripts/build-code-history.mjs</code>). <a href="./">← ${escapeHtml(config.title)}</a> · <a href="changelog.html">Changelog →</a></p>
 ${sectionsHtml}</main>
 <script src="docs-theme.js"></script>
+${ANCHOR_SCRIPT}
 </body>
 </html>
 `;

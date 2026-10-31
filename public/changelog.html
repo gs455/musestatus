@@ -26,6 +26,12 @@
   </div>
 
   <div class="entries" id="entries">
+    <article class="entry" data-version="1.2.1">
+      <h2>v1.2.1<span class="date">10/31/26</span></h2>
+      <p>Code-history entries now have #c-&lt;sha&gt; anchors so the hub's History window can link straight to them.</p>
+      <p class="full-only">Each commit on the code-history page carries <code>id="c-&lt;7-char sha&gt;"</code>. Opening the page with <code>#c-&lt;sha&gt;</code> (7 to 40 hex characters, matched by prefix) scrolls to that entry and highlights it for about two seconds, on load and whenever the hash changes. The pending entry of an unreleased version has no commit yet, so it has no anchor.</p>
+    </article>
+
     <article class="entry" data-version="1.2.0">
       <h2>v1.2.0<span class="date">10/28/26</span></h2>
       <p>The burger menu's two history entries become one — <strong>Code History / CL</strong> — opening the code-history page, which now carries a Changelog button in its bar (the /artifacts arrangement); this page keeps its Brief/Full tabs and links back. The Shortcuts popup follows: a single “Code History / CL” task on H, with L free. The burger also gains “How to use”, a Shortcuts-style popup guide you can edit in place, and a new V shortcut opens the burger menu at your cursor.</p>

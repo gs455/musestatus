@@ -1,5 +1,9 @@
 # Changelog
 
+## v1.2.1 — 2026-10-31
+
+- Code-history entries now have #c-<sha> anchors so the hub's History window can link straight to them. `scripts/build-code-history.mjs` (with the new `scripts/code-history-anchors.mjs`) puts `id="c-<7-char sha>"` on each commit entry — the pending entry has none — and the page scrolls to and highlights the entry named by `#c-<sha>` (7–40 hex characters, matched by prefix) on load and on hashchange.
+
 ## v1.2.0 — 2026-10-28
 
 - Burger menu: the separate Changelog and Code history entries combine into one "Code History / CL" button (model: /artifacts) that opens the code-history page. The code-history page carries a Changelog button in its docs bar, and the changelog page keeps its Brief/Full presentation and links back — the pair stays cross-linked from one entry point. The shortcut tasks collapse to match: one "Code History / CL" task on stock H opens the combined page, and L is unassigned by default. Saved maps migrate once (`historyStockMigrated` in the synced state): an L/H pair still at the old stock values drops the L entry; a key customized on either task is left untouched.
