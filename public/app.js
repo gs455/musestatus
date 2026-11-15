@@ -1730,8 +1730,12 @@ function showTip(cell) {
   tooltip.textContent = cell.textContent.replace(/[✎✕↺⠿★☆]/g, "").trim();
   const box = cell.getBoundingClientRect();
   tooltip.hidden = false;
-  tooltip.style.left = Math.min(box.left, innerWidth - tooltip.offsetWidth - 16) + "px";
-  tooltip.style.top = (box.bottom + 3) + "px";
+  // Hub-wide default (Arman, 2026-11-15): tips open up and to the right of
+  // their element, so a large pointer does not cover them; below-right
+  // only when there is no room above.
+  tooltip.style.left = Math.max(8, Math.min(box.left + 14, innerWidth - tooltip.offsetWidth - 16)) + "px";
+  const above = box.top - tooltip.offsetHeight - 6;
+  tooltip.style.top = (above >= 8 ? above : box.bottom + 3) + "px";
 }
 document.addEventListener("mouseover", (event) => {
   const cell = event.target.closest("td, th");
