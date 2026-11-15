@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- Auto-deploy: a GitHub Actions workflow (.github/workflows/deploy.yml) now deploys this repo to the musestatus Pages project on every push to main, using the repo's CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID secrets — the same setup hub-sites uses.
+
 ## v1.2.1 — 2026-10-31
 
 - Code-history entries now have #c-<sha> anchors so the hub's History window can link straight to them. `scripts/build-code-history.mjs` (with the new `scripts/code-history-anchors.mjs`) puts `id="c-<7-char sha>"` on each commit entry — the pending entry has none — and the page scrolls to and highlights the entry named by `#c-<sha>` (7–40 hex characters, matched by prefix) on load and on hashchange.
