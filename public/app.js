@@ -1603,6 +1603,7 @@ document.addEventListener("input", (event) => {
 // Alt is left alone entirely: Arman's Alt key drives his AutoHotkey layer.
 // ---------------------------------------------------------------------------
 let ctrlArmed = false;
+let lastAltAt = 0; // guard for Arman's AutoHotkey Alt leak: suppress plain keys briefly after Alt
 function isTypingTarget(target) {
   return !!target && (target.isContentEditable
     || /INPUT|TEXTAREA|SELECT/.test(target.tagName || ""));
@@ -1618,6 +1619,7 @@ function keyFromEvent(event) {
   return key;
 }
 document.addEventListener("keydown", (event) => {
+  if (event.key === "Alt" || event.altKey) lastAltAt = Date.now();
   // Key capture for the Shortcuts dialog swallows the keypress.
   if (shortcutCapture) {
     event.preventDefault();
@@ -1640,12 +1642,14 @@ document.addEventListener("keydown", (event) => {
   if (isTypingTarget(event.target)) return;
   const candidate = keyFromEvent(event);
   if (!candidate) return;
+  if (!candidate.includes("+") && Date.now() - lastAltAt < 1000) return;
   const task = SHORTCUT_TASKS.find((candidate2) => shortcutKey(candidate2.id) === candidate);
   if (!task) return;
   event.preventDefault();
   runShortcut(task.id);
 });
 document.addEventListener("keyup", (event) => {
+  if (event.key === "Alt") { lastAltAt = Date.now(); return; }
   if (event.key !== "Control") return;
   if (shortcutCapture) {
     if (captureCtrlArmed) { captureCtrlArmed = false; assignShortcut(shortcutCapture, "ctrl"); }
