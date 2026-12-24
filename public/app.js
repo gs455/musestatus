@@ -1294,7 +1294,6 @@ document.addEventListener("click", (event) => {
   if (target.closest("[data-sc-close]")) { closeShortcuts(); return; }
   if (target.closest("[data-sc-overlay]") && !target.closest(".sc-window")) { closeShortcuts(); return; }
 
-  // How to use dialog
 
   if (target.closest("[data-panel-open]")) { update(() => { state.panesPanelOpen = true; }); return; }
   if (target.closest("#burgerButton")) { openMenu(); return; }
