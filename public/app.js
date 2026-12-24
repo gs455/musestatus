@@ -1119,8 +1119,7 @@ function closeShortcuts() {
   if (host) host.innerHTML = "";
   shortcutCapture = null;
   shortcutConflict = null;
-  captureCtrlArmed = false;
-}
+  }
 function renderShortcuts() {
   const host = document.getElementById("shortcutsHost");
   if (!host) return;
@@ -1274,7 +1273,6 @@ document.addEventListener("click", (event) => {
   if ((match = target.closest("[data-sc-capture]"))) {
     shortcutCapture = match.dataset.scCapture;
     shortcutConflict = null;
-    captureCtrlArmed = false;
     renderShortcuts();
     return;
   }
