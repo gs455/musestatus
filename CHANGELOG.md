@@ -1,5 +1,13 @@
 # Changelog
 
+## v1.3.0 — 2026-12-24
+
+- A–D standards rollout:
+  - Removed tap-Ctrl burger menu shortcut and bare-modifier shortcut bindings; V opens the burger menu right below the mouse pointer (clamped to viewport); added capture-phase 1s post-Alt plain-key cooldown.
+  - Removed Verbose mode, How to use dialog, and system theme fallback (Light / Dark only).
+  - Removed in-app Code History / Changelog links, pages, and build scripts; kept a small v1.3.0 label in the burger menu.
+  - Replaced native title attributes with unified 0.2s custom tooltips above and slightly right of the pointer (always instant for truncated text and Shortcuts key list, hidden on click/key/scroll, no touch hover).
+
 ## Unreleased
 
 - Auto-deploy: a GitHub Actions workflow (.github/workflows/deploy.yml) now deploys this repo to the musestatus Pages project on every push to main, using the repo's CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID secrets — the same setup hub-sites uses.

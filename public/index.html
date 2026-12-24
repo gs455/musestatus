@@ -37,15 +37,6 @@
   --idle-bg: #e8ebef;
   --star: #d97706;
 }
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    --bg: #0d1117; --panel: #151b23; --line: #2a313c; --text: #e6e9ee; --muted: #8b94a3;
-    --accent: #58b4f0; --claude: #f0956a; --hover: #1c2430;
-    --good: #4ade80; --good-soft: #12301f; --warn: #fbbf24; --warn-soft: #33270d; --bad: #f87171; --bad-soft: #3a1717;
-    --menu: #1c2430; --shadow: 0 6px 22px rgba(0, 0, 0, 0.55); color-scheme: dark;
-    --thbg: #1a212c; --accent-bg: #1e3a5f; --idle-bg: #232b36; --star: #fbbf24;
-  }
-}
 :root[data-theme="dark"] {
   --bg: #0d1117; --panel: #151b23; --line: #2a313c; --text: #e6e9ee; --muted: #8b94a3;
   --accent: #58b4f0; --claude: #f0956a; --hover: #1c2430;
@@ -289,19 +280,20 @@ body.editing [data-lk] { outline: 1px dashed color-mix(in srgb, var(--accent) 50
 .tip { position: fixed; z-index: 60; max-width: min(520px, calc(100vw - 32px)); background: var(--menu); color: var(--text); border: 1px solid var(--line); box-shadow: var(--shadow); border-radius: 5px; padding: 3px 7px; pointer-events: none; white-space: pre-wrap; overflow-wrap: anywhere; }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
 @media (max-width: 720px) { .page { padding-left: 0; padding-right: 0; } }
+.menu-ver { padding: 4px 10px 2px; font-size: 0.72rem; color: var(--muted); user-select: none; }
 </style>
 </head>
 <body>
 <div class="page">
   <div class="iconbar">
-    <a class="iconbtn" href="https://armanai.pages.dev/" title="Arman AI hub" aria-label="Arman AI hub">
+    <a class="iconbtn" href="https://armanai.pages.dev/" data-tip="Arman AI hub" aria-label="Arman AI hub">
       <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/></svg>
     </a>
-    <button class="iconbtn" id="burgerButton" title="Menu" aria-label="Menu" aria-haspopup="true">
+    <button class="iconbtn" id="burgerButton" data-tip="Menu" aria-label="Menu" aria-haspopup="true">
       <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
     </button>
     <span class="spacer"></span>
-    <button class="iconbtn" id="panesButton" title="Panes" aria-label="Panes">
+    <button class="iconbtn" id="panesButton" data-tip="Panes" aria-label="Panes">
       <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M15 4v16"/></svg>
     </button>
     <button class="iconbtn" id="themeButton" aria-label="Toggle dark mode"></button>
@@ -318,8 +310,7 @@ body.editing [data-lk] { outline: 1px dashed color-mix(in srgb, var(--accent) 50
 </div>
 <div id="menuHost"></div>
 <div id="shortcutsHost"></div>
-<div id="howtoHost"></div>
-<div class="tip" id="tip" hidden></div>
+<div class="tip" id="tip" role="tooltip" hidden></div>
 <script src="app.js"></script>
 </body>
 </html>

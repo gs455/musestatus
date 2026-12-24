@@ -14,6 +14,7 @@
 
 // Pane definitions in mockup order. "section" names the api/data section a
 // generic pane reads; custom panes name their renderer instead.
+const APP_VERSION = "v1.3.0";
 const PANE_DEFS = [
   { id: "starred", title: "⭐ Starred & pinned", description: "Artifacts pinned in the Artifacts app, plus artifacts starred here.", custom: "starred" },
   { id: "fs", title: "🗂 File system", description: "This VM's file tree, walked by the publisher. Names, sizes and dates only — never contents.", custom: "fs" },
@@ -46,8 +47,7 @@ const ARTIFACTS_BASE = "https://armanai.pages.dev/artifacts/";
 // ---------------------------------------------------------------------------
 const STORAGE_KEY = "musestatus-view";
 const DEFAULT_STATE = {
-  theme: null,
-  verbose: false,
+  theme: "light",
   instantTooltips: false, // false: custom tooltips wait 0.2s; true: show at once
   editing: false,
   spacing: { fontSize: 12, cellPad: 1, subheadGap: 6 },
@@ -66,7 +66,6 @@ const DEFAULT_STATE = {
   shortcuts: {}, // shortcut task id -> key string, or null when unassigned
   shortcutStockMigrated: false, // one-time K -> S stock migration (v1.1.1) applied
   historyStockMigrated: false, // one-time Changelog/Code-history collapse migration (v1.2.0) applied
-  howToUseText: "", // Arman's edited How to use guide; "" means the stock text
 };
 let state = loadState();
 // One-time migration (v1.1.1): the Shortcuts task's stock key moved from K
@@ -250,9 +249,9 @@ function labelHtml(key, stockText, tagClass) {
   if (text === null && !state.editing) return "";
   const shown = text === null ? stockText : text;
   const tools = '<span class="lbl-tools">'
-    + '<button data-label-rename="' + escapeHtml(key) + '" data-stock="' + escapeHtml(stockText) + '" title="Rename">✎</button>'
-    + (text === null ? "" : '<button data-label-hide="' + escapeHtml(key) + '" title="Hide">✕</button>')
-    + (isChanged ? '<button data-label-revert="' + escapeHtml(key) + '" title="Revert">↺</button>' : "")
+    + '<button data-label-rename="' + escapeHtml(key) + '" data-stock="' + escapeHtml(stockText) + '" data-tip="Rename">✎</button>'
+    + (text === null ? "" : '<button data-label-hide="' + escapeHtml(key) + '" data-tip="Hide">✕</button>')
+    + (isChanged ? '<button data-label-revert="' + escapeHtml(key) + '" data-tip="Revert">↺</button>' : "")
     + "</span>";
   return '<span class="' + (tagClass || "") + (text === null ? " lbl-hidden" : "") + '" data-lk="' + escapeHtml(key) + '">' + escapeHtml(shown) + "</span>" + tools;
 }
@@ -378,10 +377,10 @@ function genericTableHtml(model) {
       const isEdited = edits && Object.prototype.hasOwnProperty.call(edits, column.id);
       html += '<td data-cell="' + column.id + '" class="' + (column.type === "num" ? "num" : "") + (isEdited ? " edited" : "") + '">'
         + genericCellInner(model, column, row)
-        + (isEdited ? '<button class="revert" data-cell-revert="' + column.id + '" title="Revert">↺</button>' : "")
+        + (isEdited ? '<button class="revert" data-cell-revert="' + column.id + '" data-tip="Revert">↺</button>' : "")
         + "</td>";
     });
-    html += '<td class="endcol"><span class="grab" draggable="true" data-drag-row="' + row._id + '" title="Drag to move">⠿</span></td></tr>';
+    html += '<td class="endcol"><span class="grab" draggable="true" data-drag-row="' + row._id + '" data-tip="Drag to move">⠿</span></td></tr>';
   });
   html += "</tbody></table></div>";
   if (model.note) html += '<div class="panefoot">' + escapeHtml(model.note) + "</div>";
@@ -429,7 +428,7 @@ function starredBodyHtml() {
       const nameCell = item.url
         ? '<a href="' + escapeHtml(item.url) + '" target="_blank" rel="noopener">' + escapeHtml(item.name || item.slug) + "</a>"
         : escapeHtml(item.name || item.slug);
-      html += '<tr><td><button class="star on" data-star-slug="' + escapeHtml(item.slug) + '" title="Unstar" aria-label="Unstar">★</button></td><td>' + nameCell + "</td></tr>";
+      html += '<tr><td><button class="star on" data-star-slug="' + escapeHtml(item.slug) + '" data-tip="Unstar" aria-label="Unstar">★</button></td><td>' + nameCell + "</td></tr>";
     });
     html += "</tbody></table></div>";
   }
@@ -596,7 +595,7 @@ function prefBodyHtml() {
   if (prefUi.openId != null) {
     html += '<div class="pref-viewer"><div class="pref-viewer-head">'
       + '<span class="path">' + escapeHtml(prefUi.openBody ? (prefUi.openBody.path || prefUi.openBody.name || "") : "") + "</span>"
-      + '<button class="tool" data-pref-close title="Close">✕</button></div>'
+      + '<button class="tool" data-pref-close data-tip="Close">✕</button></div>'
       + (prefUi.openLoading
         ? '<div class="empty-row">Loading…</div>'
         : "<pre>" + escapeHtml(prefUi.openBody ? (prefUi.openBody.body || "") : "No data published yet") + "</pre>")
@@ -762,7 +761,7 @@ function artifactsBodyHtml() {
       const nameCell = item.url
         ? '<a href="' + escapeHtml(item.url) + '" target="_blank" rel="noopener">' + escapeHtml(item.name || item.slug) + "</a>"
         : escapeHtml(item.name || item.slug);
-      html += "<tr><td>" + nameCell + '</td><td><button class="star' + (on ? " on" : "") + '" data-star-slug="' + escapeHtml(item.slug) + '" title="' + (on ? "Unstar" : "Star") + '" aria-label="Star">' + (on ? "★" : "☆") + "</button></td></tr>";
+      html += "<tr><td>" + nameCell + '</td><td><button class="star' + (on ? " on" : "") + '" data-star-slug="' + escapeHtml(item.slug) + '" data-tip="' + (on ? "Unstar" : "Star") + '" aria-label="Star">' + (on ? "★" : "☆") + "</button></td></tr>";
     });
     html += "</tbody></table></div>";
   }
@@ -830,14 +829,13 @@ function paneHtml(def) {
     + (count !== "" ? '<span class="count">' + escapeHtml(count) + "</span>" : "")
     + (stamp ? '<span class="panestamp">as of ' + escapeHtml(formatStamp(stamp)) + "</span>" : "")
     + '<span class="tools">'
-    + '<button class="tool" data-width="' + def.id + '" title="Table width: current → 100% → 50% → 25%">' + (widthLabels[table.widthMode] || table.widthMode + "%") + "</button>"
-    + '<button class="tool" data-hide-pane="' + def.id + '" title="Hide pane">✕</button>'
-    + '<span class="grab" draggable="true" data-drag-pane="' + def.id + '" title="Drag to move">⠿</span>'
+    + '<button class="tool" data-width="' + def.id + '" data-tip="Table width: current → 100% → 50% → 25%">' + (widthLabels[table.widthMode] || table.widthMode + "%") + "</button>"
+    + '<button class="tool" data-hide-pane="' + def.id + '" data-tip="Hide pane">✕</button>'
+    + '<span class="grab" draggable="true" data-drag-pane="' + def.id + '" data-tip="Drag to move">⠿</span>'
     + "</span></div>";
-  if (state.verbose) html += '<div class="desc">' + labelHtml("desc." + def.id, def.description) + "</div>";
   html += '<div class="panebody">' + paneBodyHtml(def) + "</div>"
-    + '<div class="pp-rs-e" data-table-resize="' + def.id + '" title="Drag to resize"></div>'
-    + '<div class="pp-rs" data-table-resize="' + def.id + '" title="Drag to resize"></div></section>';
+    + '<div class="pp-rs-e" data-table-resize="' + def.id + '" data-tip="Drag to resize"></div>'
+    + '<div class="pp-rs" data-table-resize="' + def.id + '" data-tip="Drag to resize"></div></section>';
   return html;
 }
 function statsLineText() {
@@ -859,16 +857,18 @@ function statsLineText() {
 }
 function render() {
   const root = document.documentElement;
-  if (state.theme) root.setAttribute("data-theme", state.theme); else root.removeAttribute("data-theme");
+  const activeTheme = state.theme === "dark" ? "dark" : "light";
+  root.setAttribute("data-theme", activeTheme);
   root.style.setProperty("--fs", state.spacing.fontSize + "px");
   root.style.setProperty("--cell-pad", state.spacing.cellPad + "px");
   root.style.setProperty("--subhead-gap", state.spacing.subheadGap + "px");
   document.body.classList.toggle("editing", state.editing);
 
-  const isDark = state.theme ? state.theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+  const isDark = activeTheme === "dark";
   const themeButton = document.getElementById("themeButton");
   themeButton.textContent = isDark ? "☀️" : "🌙";
-  themeButton.title = isDark ? "Light mode" : "Dark mode";
+  themeButton.dataset.tip = isDark ? "Light mode" : "Dark mode";
+  themeButton.removeAttribute("title");
 
   const title = document.querySelector("h1");
   title.innerHTML = labelHtml("page.title", title.dataset.stock);
@@ -940,22 +940,22 @@ function renderPanesPanel(order) {
   let html = '<div class="pp-head" data-panel-move><span class="pp-title">' + escapeHtml(labelText("panel.title", "Panes") || "Panes") + "</span>"
     + (hiddenCount ? '<span class="pp-count">' + hiddenCount + " hidden</span>" : "")
     + '<span class="pp-actions">'
-    + '<button class="pp-btn" data-panel-half aria-pressed="' + state.panesPanelHalf + '" title="Half size">½</button>'
-    + '<button class="pp-btn" data-panel-close title="Close" aria-label="Close panes window">' + CLOSE_ICON + "</button>"
+    + '<button class="pp-btn" data-panel-half aria-pressed="' + state.panesPanelHalf + '" data-tip="Half size">½</button>'
+    + '<button class="pp-btn" data-panel-close data-tip="Close" aria-label="Close panes window">' + CLOSE_ICON + "</button>"
     + '</span></div><div class="pp-body">';
   order.forEach((id) => {
     const def = PANE_DEFS.find((candidate) => candidate.id === id);
     if (!def) return;
     const isHidden = state.hiddenPanes.includes(id);
     html += '<div class="pp-row' + (isHidden ? " is-hidden" : "") + '" data-pane="' + id + '">'
-      + '<button class="pp-eye" data-toggle-pane="' + id + '" title="' + (isHidden ? "Show" : "Hide") + '">' + (isHidden ? EYE_SHUT : EYE_OPEN) + "</button>"
-      + '<span class="grab" draggable="true" data-drag-pane="' + id + '" title="Drag to move">⠿</span>'
+      + '<button class="pp-eye" data-toggle-pane="' + id + '" data-tip="' + (isHidden ? "Show" : "Hide") + '">' + (isHidden ? EYE_SHUT : EYE_OPEN) + "</button>"
+      + '<span class="grab" draggable="true" data-drag-pane="' + id + '" data-tip="Drag to move">⠿</span>'
       + '<button class="pp-name" data-jump="' + id + '">' + escapeHtml(labelText("pane." + id, def.title) || def.title) + "</button>"
       + '<span class="count">' + escapeHtml(paneCountText(def)) + "</span></div>";
   });
   html += "</div>"
-    + '<div class="pp-rs-e" data-pp-resize="x" title="Drag to resize"></div>'
-    + '<div class="pp-rs" data-pp-resize="xy" title="Drag to resize"></div>';
+    + '<div class="pp-rs-e" data-pp-resize="x" data-tip="Drag to resize"></div>'
+    + '<div class="pp-rs" data-pp-resize="xy" data-tip="Drag to resize"></div>';
   host.innerHTML = html;
 }
 
@@ -1040,21 +1040,23 @@ document.addEventListener("pointerup", () => {
 // api/prefs like the rest of the view state. A key already in use is flagged
 // in the dialog, never silently taken from its task.
 // ---------------------------------------------------------------------------
+const BARE_MODIFIERS = new Set(["ctrl", "control", "alt", "shift", "meta"]);
+function isBareModifier(k) { return typeof k === "string" && BARE_MODIFIERS.has(k.toLowerCase()); }
 const SHORTCUT_TASKS = [
   { id: "edit", label: "Toggle edit mode", stockKey: "e" },
-  { id: "menu", label: "Toggle burger menu", stockKey: "ctrl" },
   { id: "menuCursor", label: "Burger menu (at cursor)", stockKey: "v" },
   { id: "expand", label: "Toggle expand / collapse all panes", stockKey: "a" },
   { id: "dock", label: "Toggle left task pane", stockKey: "b" },
   { id: "wrap", label: "Toggle text wrap (all tables)", stockKey: "w" },
   { id: "theme", label: "Toggle theme", stockKey: "t" },
   { id: "panes", label: "Toggle Panes panel", stockKey: "p" },
-  { id: "history", label: "Code History / CL", stockKey: "h" },
-  { id: "howto", label: "How to use", stockKey: null },
   { id: "shortcuts", label: "Toggle Shortcuts", stockKey: "s" },
 ];
 function shortcutKey(taskId) {
-  if (Object.prototype.hasOwnProperty.call(state.shortcuts, taskId)) return state.shortcuts[taskId];
+  if (Object.prototype.hasOwnProperty.call(state.shortcuts, taskId)) {
+    const v = state.shortcuts[taskId];
+    return isBareModifier(v) ? null : v;
+  }
   const task = SHORTCUT_TASKS.find((candidate) => candidate.id === taskId);
   return task ? task.stockKey : null;
 }
@@ -1067,7 +1069,7 @@ function formatKey(key) {
   }).join("+");
 }
 function toggleTheme() {
-  const isDark = state.theme ? state.theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+  const isDark = state.theme === "dark";
   update(() => { state.theme = isDark ? "light" : "dark"; });
 }
 function toggleExpandCollapseAll() {
@@ -1084,15 +1086,12 @@ function toggleLeftTaskPane() {
 }
 function runShortcut(taskId) {
   if (taskId === "edit") update(() => { state.editing = !state.editing; });
-  else if (taskId === "menu") openMenu();
   else if (taskId === "menuCursor") openMenu(true);
   else if (taskId === "expand") toggleExpandCollapseAll();
   else if (taskId === "dock") toggleLeftTaskPane();
   else if (taskId === "wrap") update(() => { state.wrapAll = !state.wrapAll; });
   else if (taskId === "theme") toggleTheme();
   else if (taskId === "panes") update(() => { state.panesPanelOpen = !state.panesPanelOpen; });
-  else if (taskId === "history") window.location.href = "code-history.html";
-  else if (taskId === "howto") openHowto();
   else if (taskId === "shortcuts") toggleShortcuts();
 }
 function shortcutsTipHtml() {
@@ -1101,7 +1100,6 @@ function shortcutsTipHtml() {
 
 let shortcutCapture = null;   // task id currently capturing a key, if any
 let shortcutConflict = null;  // { a, b, key } when an assignment collides
-let captureCtrlArmed = false; // bare Ctrl seen during capture, awaiting keyup
 function openShortcuts() {
   closeMenu();
   renderShortcuts();
@@ -1136,7 +1134,7 @@ function renderShortcuts() {
       + '<span class="sc-label">' + escapeHtml(task.label) + "</span>"
       + '<button class="sc-key' + (capturing ? " capturing" : "") + '" data-sc-capture="' + task.id + '">'
       + (capturing ? "Press a key…" : escapeHtml(formatKey(key))) + "</button>"
-      + (isCustom ? '<button class="sc-revert" data-sc-revert="' + task.id + '" title="Back to the stock key">↺</button>' : '<span class="sc-revert-slot"></span>')
+      + (isCustom ? '<button class="sc-revert" data-sc-revert="' + task.id + '" data-tip="Back to the stock key">↺</button>' : '<span class="sc-revert-slot"></span>')
       + "</div>";
   });
   let note = "Click a key to reassign it. Backspace clears a key; Esc cancels a capture.";
@@ -1174,93 +1172,6 @@ function assignShortcut(taskId, key) {
 }
 
 // ---------------------------------------------------------------------------
-// How to use — a short guide in a popup on the Shortcuts pattern (/artifacts
-// model). The stock text lives here; Arman's edit is state.howToUseText,
-// synced through api/prefs like the rest of the view state, and "" means
-// stock. Mini-format: "## " starts a heading, "- " a bullet, anything else
-// a paragraph.
-// ---------------------------------------------------------------------------
-const STOCK_GUIDE = [
-  "## What this page is",
-  "musestatus is the live status page for Mo — Arman's Muse — and the VM it runs on: 22 panes of machines, connectors, usage, files and memory, published from this VM. The line under the title gives the newest data on the page; every pane carries its own \"as of\" stamp.",
-  "## Panes",
-  "- ⭐ Starred & pinned: artifacts pinned in the Artifacts app, plus rows you star in the Artifacts & hub pane.",
-  "- 🗂 File system browses this VM's tree — names, sizes and dates only, never contents. 📋 Preferences shows the files that steer Muse and the day-by-day timeline of their changes.",
-  "- The green panes are the ten added in v1.1.0: Plugins, Claude Code versions, Local setup, Recent activity, GitHub repos, Cloudflare Pages, Disk usage, CLI versions, Workflows & playbooks, Collector error log.",
-  "## Working the page",
-  "- E toggles edit mode: rename or hide any label, drag panes to rearrange them; on a table, double-click a header to rename it, drag it to move the column, drag its edge to resize, double-click the edge to clear a width.",
-  "- S opens Shortcuts — every key on this page can be reassigned there. The burger menu holds the rest: text wrap, the Instant tooltips toggle (off: tooltips wait 0.2s), hidden panes, spacing sliders, and Reset everything to stock.",
-  "## Refreshes",
-  "- A publisher on this VM runs every 30 minutes; a deep pass (SSH probes, GitHub, Cloudflare) runs roughly every 8 hours. Publishing is hash-gated: a pane whose data did not change is not rewritten, and keeps its older \"as of\" stamp.",
-  "- The page does not live-update — reload to see the latest.",
-  "## This text",
-  "- Edit rewrites this guide in your own words; Save keeps it (it syncs like the rest of the view), Revert restores the stock text.",
-].join("\n");
-
-function guideText() {
-  return state.howToUseText || STOCK_GUIDE;
-}
-function renderGuideText(text) {
-  let html = "";
-  text.split("\n").forEach((line) => {
-    const trimmed = line.trim();
-    if (!trimmed) return;
-    if (trimmed.indexOf("## ") === 0) html += "<h3>" + escapeHtml(trimmed.slice(3)) + "</h3>";
-    else if (trimmed.indexOf("- ") === 0) html += "<ul><li>" + escapeHtml(trimmed.slice(2)) + "</li></ul>";
-    else html += "<p>" + escapeHtml(trimmed) + "</p>";
-  });
-  // Merge adjacent one-item lists into a single list.
-  return html.replace(/<\/ul><ul>/g, "");
-}
-let howtoEditing = false;
-let howtoNote = "";
-function howtoIsOpen() {
-  const host = document.getElementById("howtoHost");
-  return !!host && host.innerHTML !== "";
-}
-function openHowto() {
-  closeMenu();
-  howtoEditing = false;
-  howtoNote = "";
-  renderHowto();
-}
-function closeHowto() {
-  const host = document.getElementById("howtoHost");
-  if (host) host.innerHTML = "";
-  howtoEditing = false;
-  howtoNote = "";
-}
-function renderHowto() {
-  const host = document.getElementById("howtoHost");
-  if (!host) return;
-  let inner = '<div class="sc-head"><span>How to use</span><button class="sc-close" data-howto-close aria-label="Close">✕</button></div>';
-  if (howtoEditing || howtoNote) inner += '<div class="sc-note">' + escapeHtml(howtoNote) + "</div>";
-  if (howtoEditing) {
-    inner += '<textarea class="howto-text" id="howtoTextarea">' + escapeHtml(guideText()) + "</textarea>"
-      + '<div class="sc-foot"><button data-howto-save>Save</button><span class="howto-actions">'
-      + '<button data-howto-revert>Revert to stock</button><button data-howto-cancel>Cancel</button></span></div>';
-  } else {
-    inner += '<div class="howto-body">' + renderGuideText(guideText()) + "</div>"
-      + '<div class="sc-foot"><button data-howto-edit>Edit</button><button data-howto-close>Done</button></div>';
-  }
-  host.innerHTML = '<div class="sc-overlay" data-howto-overlay><div class="sc-window howto-window" role="dialog" aria-label="How to use">'
-    + inner + "</div></div>";
-  if (howtoEditing) {
-    const area = document.getElementById("howtoTextarea");
-    if (area) area.focus();
-  }
-}
-function saveHowto() {
-  const area = document.getElementById("howtoTextarea");
-  if (!area) return;
-  const text = area.value.trim();
-  update(() => { state.howToUseText = text === STOCK_GUIDE.trim() ? "" : text; });
-  howtoEditing = false;
-  howtoNote = "Guide saved — it syncs to your other devices.";
-  renderHowto();
-}
-
-// ---------------------------------------------------------------------------
 // Burger menu
 // ---------------------------------------------------------------------------
 function closeMenu() { document.getElementById("menuHost").innerHTML = ""; }
@@ -1281,10 +1192,7 @@ function openMenu(atCursor) {
   const hidden = state.hiddenPanes.map((id) => PANE_DEFS.find((pane) => pane.id === id)).filter(Boolean);
   const keyHint = (taskId) => '<span class="kbd">' + escapeHtml(formatKey(shortcutKey(taskId))) + "</span>";
   let html = '<div class="menu" role="menu">'
-    + '<a class="item" href="code-history.html">Code History / CL ' + keyHint("history") + '</a>'
-    + '<button class="item" data-menu="howto">How to use ' + keyHint("howto") + '</button><hr>'
     + '<label class="item">Edit mode ' + keyHint("edit") + '<input type="checkbox" id="editToggle"' + (state.editing ? " checked" : "") + "></label>"
-    + '<label class="item">Verbose <input type="checkbox" id="verboseToggle"' + (state.verbose ? " checked" : "") + "></label>"
     + '<label class="item">Instant tooltips <input type="checkbox" id="instantTooltipsToggle"' + (state.instantTooltips ? " checked" : "") + "></label>"
     + '<label class="item">Wrap text ' + keyHint("wrap") + '<input type="checkbox" id="wrapToggle"' + (state.wrapAll ? " checked" : "") + "></label>"
     + '<label class="item">Left task pane ' + keyHint("dock") + '<input type="checkbox" id="dockToggle"' + (state.panesDocked && state.panesPanelOpen ? " checked" : "") + "></label><hr>"
@@ -1300,20 +1208,19 @@ function openMenu(atCursor) {
     + slider("cellPad", "Cell padding", 0, 8, 1, "px", state.spacing.cellPad)
     + slider("subheadGap", "Subhead spacing", 0, 20, 1, "px", state.spacing.subheadGap)
     + slider("tableScale", "Table width (all)", 40, 150, 5, "%", state.tableScale)
-    + '<hr><button class="item" data-menu="reset">Reset everything to stock</button></div>';
+    + '<hr><button class="item" data-menu="reset">Reset everything to stock</button>'
+    + '<div class="menu-ver">' + APP_VERSION + '</div></div>';
   host.innerHTML = html;
   const menu = host.firstChild;
   if (atCursor && lastMousePage) {
-    // Open at the cursor, then pull the menu back inside the viewport if it
-    // would spill past the right or bottom edge.
     menu.style.left = lastMousePage.x + "px";
-    menu.style.top = lastMousePage.y + "px";
+    menu.style.top = (lastMousePage.y + 6) + "px";
     const rect = menu.getBoundingClientRect();
     if (rect.right > window.innerWidth - 8) {
       menu.style.left = Math.max(8, lastMousePage.x - (rect.right - (window.innerWidth - 8))) + "px";
     }
     if (rect.bottom > window.innerHeight - 8) {
-      menu.style.top = Math.max(window.scrollY + 8, lastMousePage.y - (rect.bottom - (window.innerHeight - 8))) + "px";
+      menu.style.top = Math.max(window.scrollY + 8, (lastMousePage.y + 6) - (rect.bottom - (window.innerHeight - 8))) + "px";
     }
   } else {
     const anchor = document.getElementById("burgerButton").getBoundingClientRect();
@@ -1388,21 +1295,6 @@ document.addEventListener("click", (event) => {
   if (target.closest("[data-sc-overlay]") && !target.closest(".sc-window")) { closeShortcuts(); return; }
 
   // How to use dialog
-  if (target.closest("[data-howto-close]")) { closeHowto(); return; }
-  if (target.closest("[data-howto-overlay]") && !target.closest(".sc-window")) { closeHowto(); return; }
-  if (target.closest("[data-howto-edit]")) { howtoEditing = true; howtoNote = ""; renderHowto(); return; }
-  if (target.closest("[data-howto-cancel]")) { howtoEditing = false; howtoNote = ""; renderHowto(); return; }
-  if (target.closest("[data-howto-revert]")) {
-    // Swap the textarea to the stock text and note it, without re-rendering
-    // (the edit in progress is the textarea's own value).
-    const area = document.getElementById("howtoTextarea");
-    if (area) area.value = STOCK_GUIDE;
-    howtoNote = "Stock text restored — Save to keep it.";
-    const note = document.querySelector(".howto-window .sc-note");
-    if (note) note.textContent = howtoNote;
-    return;
-  }
-  if (target.closest("[data-howto-save]")) { saveHowto(); return; }
 
   if (target.closest("[data-panel-open]")) { update(() => { state.panesPanelOpen = true; }); return; }
   if (target.closest("#burgerButton")) { openMenu(); return; }
@@ -1423,15 +1315,10 @@ document.addEventListener("click", (event) => {
     if (section) section.scrollIntoView({ block: "start", behavior: "smooth" });
     return;
   }
-  if (target.closest("#themeButton")) {
-    const isDark = state.theme ? state.theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
-    update(() => { state.theme = isDark ? "light" : "dark"; });
-    return;
-  }
+  if (target.closest("#themeButton")) { toggleTheme(); return; }
   if ((match = target.closest("[data-menu]"))) {
     const action = match.dataset.menu;
     if (action === "shortcuts") { openShortcuts(); return; }
-    if (action === "howto") { openHowto(); return; }
     if (action === "collapse-all") update(() => { state.collapsedPanes = PANE_DEFS.map((pane) => pane.id); });
     if (action === "expand-all") update(() => { state.collapsedPanes = []; });
     if (action === "reset") update(() => {
@@ -1563,7 +1450,6 @@ document.addEventListener("click", (event) => {
 
 document.addEventListener("change", (event) => {
   if (event.target.id === "editToggle") update(() => { state.editing = event.target.checked; });
-  if (event.target.id === "verboseToggle") update(() => { state.verbose = event.target.checked; });
   if (event.target.id === "instantTooltipsToggle") update(() => { state.instantTooltips = event.target.checked; });
   if (event.target.id === "wrapToggle") update(() => { state.wrapAll = event.target.checked; });
   if (event.target.id === "dockToggle") toggleLeftTaskPane();
@@ -1602,8 +1488,7 @@ document.addEventListener("input", (event) => {
 // an input, textarea, select or contenteditable, or during a key capture.
 // Alt is left alone entirely: Arman's Alt key drives his AutoHotkey layer.
 // ---------------------------------------------------------------------------
-let ctrlArmed = false;
-let lastAltAt = 0; // guard for Arman's AutoHotkey Alt leak: suppress plain keys briefly after Alt
+let lastAltAt = 0;
 function isTypingTarget(target) {
   return !!target && (target.isContentEditable
     || /INPUT|TEXTAREA|SELECT/.test(target.tagName || ""));
@@ -1620,25 +1505,24 @@ function keyFromEvent(event) {
 }
 document.addEventListener("keydown", (event) => {
   if (event.key === "Alt" || event.altKey) lastAltAt = Date.now();
-  // Key capture for the Shortcuts dialog swallows the keypress.
+}, true);
+document.addEventListener("keyup", (event) => {
+  if (event.key === "Alt") lastAltAt = Date.now();
+}, true);
+document.addEventListener("keydown", (event) => {
+  if (event.key === "Alt" || event.altKey) { lastAltAt = Date.now(); return; }
   if (shortcutCapture) {
     event.preventDefault();
-    if (event.key === "Control") { captureCtrlArmed = true; return; }
-    captureCtrlArmed = false;
+    if (["Control", "Shift", "Alt", "Meta"].includes(event.key)) return;
     const taskId = shortcutCapture;
     if (event.key === "Escape") { shortcutCapture = null; shortcutConflict = null; renderShortcuts(); return; }
     if (event.key === "Backspace" || event.key === "Delete") { assignShortcut(taskId, null); return; }
     const candidate = keyFromEvent(event);
-    if (candidate) assignShortcut(taskId, candidate);
+    if (candidate && !isBareModifier(candidate)) assignShortcut(taskId, candidate);
     return;
   }
-  if (event.key === "Escape") { closeMenu(); closeShortcuts(); closeHowto(); ctrlArmed = false; return; }
-  if (event.key === "Control") {
-    if (!event.repeat && !isTypingTarget(event.target)) ctrlArmed = true;
-    return;
-  }
-  // Any other key while Control is held means it was a combo, not bare Ctrl.
-  ctrlArmed = false;
+  if (event.key === "Escape") { closeMenu(); closeShortcuts(); return; }
+  if (["Control", "Shift", "Alt", "Meta"].includes(event.key)) return;
   if (isTypingTarget(event.target)) return;
   const candidate = keyFromEvent(event);
   if (!candidate) return;
@@ -1647,18 +1531,6 @@ document.addEventListener("keydown", (event) => {
   if (!task) return;
   event.preventDefault();
   runShortcut(task.id);
-});
-document.addEventListener("keyup", (event) => {
-  if (event.key === "Alt") { lastAltAt = Date.now(); return; }
-  if (event.key !== "Control") return;
-  if (shortcutCapture) {
-    if (captureCtrlArmed) { captureCtrlArmed = false; assignShortcut(shortcutCapture, "ctrl"); }
-    return;
-  }
-  const wasArmed = ctrlArmed;
-  ctrlArmed = false;
-  if (!wasArmed || isTypingTarget(event.target)) return;
-  if (shortcutKey("menu") === "ctrl") runShortcut("menu");
 });
 
 // ---------------------------------------------------------------------------
@@ -1694,64 +1566,80 @@ document.addEventListener("dblclick", (event) => {
 // ---------------------------------------------------------------------------
 const TOOLTIP_DELAY_MS = 200;
 function tooltipDelay() { return state.instantTooltips ? 0 : TOOLTIP_DELAY_MS; }
+const isTouchOnly = () => matchMedia("(hover: none)").matches;
+let lastPointer = { x: 0, y: 0 };
 
-// The .btn-tip helper: CSS shows the tip only while its host carries
-// .tip-open; this driver arms the shared timer on hover.
-let btnTipTimer = null;
-let btnTipPending = null;
+// The .btn-tip helper (Shortcuts button key list): always instant, no touch hover.
 function clearBtnTip() {
-  clearTimeout(btnTipTimer);
-  btnTipTimer = null;
-  btnTipPending = null;
   document.querySelectorAll(".btn-tip-host.tip-open").forEach((el) => el.classList.remove("tip-open"));
 }
-document.addEventListener("mouseover", (event) => {
+document.addEventListener("pointermove", (event) => {
+  lastPointer = { x: event.clientX, y: event.clientY };
+  if (event.pointerType === "touch" || isTouchOnly()) return;
   const host = event.target.closest && event.target.closest(".btn-tip-host");
-  if (host && (host === btnTipPending || host.classList.contains("tip-open"))) return;
-  clearBtnTip();
-  if (!host) return;
-  btnTipPending = host;
-  const delay = tooltipDelay();
-  if (delay === 0) { btnTipPending = null; host.classList.add("tip-open"); return; }
-  btnTipTimer = setTimeout(() => {
-    btnTipTimer = null;
-    btnTipPending = null;
-    host.classList.add("tip-open");
-  }, delay);
+  if (host) {
+    if (!host.classList.contains("tip-open")) { clearBtnTip(); host.classList.add("tip-open"); }
+  } else {
+    clearBtnTip();
+  }
 });
 
-// Tooltip for clipped text (a cell whose content overflows its box).
+// Unified custom tooltip for [data-tip] and truncated table cells (always instant).
 const tooltip = document.getElementById("tip");
 let tipTimer = null;
-let tipCell = null;
+let tipTarget = null;
 function hideTip() {
   clearTimeout(tipTimer);
   tipTimer = null;
-  tipCell = null;
+  tipTarget = null;
   tooltip.hidden = true;
+  clearBtnTip();
 }
-function showTip(cell) {
-  tooltip.textContent = cell.textContent.replace(/[✎✕↺⠿★☆]/g, "").trim();
-  const box = cell.getBoundingClientRect();
+function showTipText(text, px, py) {
+  tooltip.textContent = text;
   tooltip.hidden = false;
-  // Hub-wide default (Arman, 2026-11-15): tips open up and to the right of
-  // their element, so a large pointer does not cover them; below-right
-  // only when there is no room above.
-  tooltip.style.left = Math.max(8, Math.min(box.left + 14, innerWidth - tooltip.offsetWidth - 16)) + "px";
-  const above = box.top - tooltip.offsetHeight - 6;
-  tooltip.style.top = (above >= 8 ? above : box.bottom + 3) + "px";
+  const left = Math.max(6, Math.min(px + 12, innerWidth - tooltip.offsetWidth - 10));
+  let top = py - tooltip.offsetHeight - 10;
+  if (top < 6) top = Math.min(innerHeight - tooltip.offsetHeight - 6, py + 16);
+  tooltip.style.left = left + "px";
+  tooltip.style.top = top + "px";
 }
-document.addEventListener("mouseover", (event) => {
-  const cell = event.target.closest("td, th");
-  if (!cell || cell.querySelector("input") || cell.scrollWidth <= cell.clientWidth) { hideTip(); return; }
-  if (cell === tipCell) return; // already shown for, or counting down to, this cell
-  hideTip();
-  tipCell = cell;
-  const delay = tooltipDelay();
-  if (delay === 0) { showTip(cell); return; }
-  tipTimer = setTimeout(() => { tipTimer = null; if (tipCell === cell) showTip(cell); }, delay);
+document.addEventListener("pointermove", (event) => {
+  if (event.pointerType === "touch" || isTouchOnly()) return;
+  const explicit = event.target.closest && event.target.closest("[data-tip]");
+  let target = null;
+  let text = "";
+  let alwaysInstant = false;
+  if (explicit && explicit.dataset.tip) {
+    target = explicit;
+    text = explicit.dataset.tip;
+  } else {
+    const cell = event.target.closest && event.target.closest("td, th");
+    if (cell && !cell.querySelector("input") && cell.scrollWidth > cell.clientWidth + 1) {
+      target = cell;
+      text = cell.textContent.replace(/[✎✕↺⠿★☆]/g, "").trim();
+      alwaysInstant = true;
+    }
+  }
+  if (!target || !text) {
+    if (tipTarget) { clearTimeout(tipTimer); tipTimer = null; tipTarget = null; tooltip.hidden = true; }
+    return;
+  }
+  if (target === tipTarget) return;
+  clearTimeout(tipTimer); tipTimer = null; tooltip.hidden = true;
+  tipTarget = target;
+  const delay = alwaysInstant ? 0 : tooltipDelay();
+  if (delay === 0) { showTipText(text, event.clientX, event.clientY); return; }
+  const px = event.clientX, py = event.clientY;
+  tipTimer = setTimeout(() => {
+    tipTimer = null;
+    if (tipTarget === target) showTipText(text, lastPointer.x || px, lastPointer.y || py);
+  }, delay);
 });
-document.addEventListener("scroll", hideTip, { passive: true });
+document.addEventListener("pointerdown", hideTip, true);
+document.addEventListener("click", hideTip, true);
+document.addEventListener("keydown", hideTip, true);
+document.addEventListener("scroll", hideTip, true);
 
 // ---------------------------------------------------------------------------
 // Column resize
@@ -1842,7 +1730,6 @@ document.addEventListener("drop", (event) => {
 });
 document.addEventListener("dragend", () => { clearDropMarks(); dragging = null; });
 
-matchMedia("(prefers-color-scheme: dark)").addEventListener("change", render);
 render();
 pullPrefs();
 loadData();

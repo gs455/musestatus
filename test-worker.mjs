@@ -233,5 +233,21 @@ const env = makeEnv(db);
   check("fs get 404 after chunk delete", res2.status === 404);
 }
 
+
+// A-D standards regression check: no bare-Ctrl burger shortcut, no code-history, no native title attrs
+{
+  const fs = await import("node:fs");
+  const appSrc = fs.readFileSync(new URL("./public/app.js", import.meta.url), "utf8");
+  const htmlSrc = fs.readFileSync(new URL("./public/index.html", import.meta.url), "utf8");
+  if (/stockKey:\s*"ctrl"/i.test(appSrc) || /ctrlArmed/.test(appSrc)) {
+    failures++; console.error("FAIL: bare-Ctrl shortcut still present in app.js");
+  }
+  if (/code-history\.html/i.test(appSrc) || /How to use/.test(appSrc) || /verboseToggle/.test(appSrc)) {
+    failures++; console.error("FAIL: removed clutter/code-history still present in app.js");
+  }
+  if (/\stitle="/.test(htmlSrc)) {
+    failures++; console.error("FAIL: native title attribute still present in index.html");
+  }
+}
 console.log(failures ? "\n" + failures + " failure(s)" : "\nAll tests passed");
 process.exit(failures ? 1 : 0);
